@@ -1,0 +1,7 @@
+node_modules/
+dist/
+build/
+*.log
+dados/*.db
+dados/log_financeiro.xlsx
+.env

@@ -1,0 +1,45 @@
+{
+  "name": "pdv-electron",
+  "version": "0.1.0",
+  "description": "PDV migrated scaffold from Python to Electron (RPA support)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "postinstall": "npx playwright install chromium && npx electron-builder install-app-deps",
+    "simulador": "node scripts/run-simulador.js",
+    "dist": "electron-builder --win",
+    "package": "electron-builder --dir"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dayjs": "^1.11.9",
+    "exceljs": "^4.3.0",
+    "playwright": "^1.40.0",
+    "sql.js": "^1.8.0"
+  },
+  "devDependencies": {
+    "electron": "^24.8.0",
+    "electron-builder": "^24.0.0",
+    "electron-rebuild": "^3.2.9"
+  },
+  "build": {
+    "appId": "com.xgenesis.pdv",
+    "productName": "PDV X-Gênesis",
+    "files": [
+      "**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "node_modules/sql.js/dist/sql-wasm.wasm",
+        "to": "sql-wasm.wasm"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
+  }
+}

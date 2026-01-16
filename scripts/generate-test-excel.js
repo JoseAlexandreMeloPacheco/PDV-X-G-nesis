@@ -1,0 +1,42 @@
+const ExcelJS = require('exceljs');
+const fs = require('fs');
+const path = require('path');
+const { v4: uuidv4 } = require('uuid');
+
+(async () => {
+  try {
+    const DATA_DIR = path.join(__dirname, '..', 'dados');
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const filePath = path.join(DATA_DIR, 'log_financeiro.xlsx');
+
+    const COLUNAS = [
+      'ID_PDV', 'ID_PRODUTO', 'DATA_HORA', 'CATEGORIA', 'PRODUTO',
+      'QUANTIDADE', 'VALOR_UNITARIO', 'VALOR_TOTAL', 'OPERADOR', 'CADASTRADO',
+      'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'OBSERVACOES'
+    ];
+
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Log Financeiro');
+
+    ws.addRow(COLUNAS);
+
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const fmt = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+    // sample rows
+    ws.addRow([
+      uuidv4(), 'mis001', fmt, 'Missa', 'Intenção de Missa', 1, 0.00, 0.00, 'operador', 'Sim', 0, '', '', ''
+    ]);
+
+    ws.addRow([
+      uuidv4(), 'art001', fmt, 'Art. Religiosos', 'Terço', 2, 15.00, 30.00, 'operador', 'Sim', 0, '', '', ''
+    ]);
+
+    await wb.xlsx.writeFile(filePath);
+    console.log('Arquivo criado em:', filePath);
+  } catch (e) {
+    console.error('Erro ao gerar Excel de teste:', e);
+    process.exit(1);
+  }
+})();
