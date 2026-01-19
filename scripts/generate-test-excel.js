@@ -10,9 +10,9 @@ const { v4: uuidv4 } = require('uuid');
     const filePath = path.join(DATA_DIR, 'log_financeiro.xlsx');
 
     const COLUNAS = [
-      'ID_PDV', 'ID_PRODUTO', 'DATA_HORA', 'CATEGORIA', 'PRODUTO',
-      'QUANTIDADE', 'VALOR_UNITARIO', 'VALOR_TOTAL', 'OPERADOR', 'CADASTRADO',
-      'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'OBSERVACOES'
+      'ID_VENDA', 'CATEGORIA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO',
+      'VALOR_TOTAL', 'DATA_HORA', 'STATUS', 'OBSERVACOES', 'USUARIO',
+      'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'STATUS_LANCADO'
     ];
 
     const wb = new ExcelJS.Workbook();
@@ -26,11 +26,11 @@ const { v4: uuidv4 } = require('uuid');
 
     // sample rows
     ws.addRow([
-      uuidv4(), 'mis001', fmt, 'Missa', 'Intenção de Missa', 1, 0.00, 0.00, 'operador', 'Sim', 0, '', '', ''
+      uuidv4(), 'Missa', 'Intenção de Missa', 1, 0.00, 0.00, fmt, 'registrada', '', 'operador', 0, '', '', 0
     ]);
 
     ws.addRow([
-      uuidv4(), 'art001', fmt, 'Art. Religiosos', 'Terço', 2, 15.00, 30.00, 'operador', 'Sim', 0, '', '', ''
+      uuidv4(), 'Art. Religiosos', 'Terço', 2, 15.00, 30.00, fmt, 'registrada', '', 'operador', 0, '', '', 0
     ]);
 
     await wb.xlsx.writeFile(filePath);

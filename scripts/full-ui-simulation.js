@@ -1,5 +1,6 @@
 const Persistencia = require('../src/persistencia');
 const simClass = require('../src/rpa/simulador');
+const Persistencia = require('../src/persistencia');
 
 (async () => {
   try {
@@ -76,11 +77,10 @@ const simClass = require('../src/rpa/simulador');
     console.log('Venda sincronizada ao Excel:', filePath);
 
     await Persistencia.marcar_sincronizado_excel(venda.id_venda);
-    console.log('Venda marcada como sincronizada no DB.');
+    console.log('Venda marcada como sincronizada no Excel.');
 
     // 4. Rodar simulador
-    const simulador = new simClass();
-    simulador.arquivoExcel = filePath;
+    const simulador = new simClass(filePath);
     const loaded = await simulador.carregarExcel();
     if (!loaded) { console.error('Erro ao carregar Excel no simulador'); return; }
     await simulador.processar_vendas_pendentes();

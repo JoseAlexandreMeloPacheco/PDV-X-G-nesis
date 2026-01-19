@@ -1,7 +1,11 @@
 const path = require('path');
 const SimuladorTheosRPA = require('../src/rpa/simulador');
+const Persistencia = require('../src/persistencia');
 
 (async () => {
+  // Inicializar persistência primeiro
+  await Persistencia.ready;
+  
   const arquivo = path.join(__dirname, '..', 'dados', 'log_financeiro.xlsx');
   const sim = new SimuladorTheosRPA(arquivo);
 

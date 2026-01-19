@@ -2,11 +2,13 @@ const ExcelJS = require('exceljs');
 const { join } = require('path');
 const fs = require('fs');
 const dayjs = require('dayjs');
+const LogFinanceiro = require('../log'); // 📊 Módulo independente para gerenciar log
 
 class SimuladorTheosRPA {
-  constructor(arquivoExcel) {
-    this.arquivoExcel = arquivoExcel || join(__dirname, '..', '..', 'dados', 'log_financeiro.xlsx');
+  constructor(arquivoExcel, onVendaProcessando = null) {
+    this.arquivoExcel = arquivoExcel || LogFinanceiro.LOG_FINANCEIRO_PATH;
     this.df = null; // will hold rows as array of objects
+    this.onVendaProcessando = onVendaProcessando; // Callback para notificações de progresso
     this.estatisticas = {
       total_processadas: 0,
       sucessos: 0,
@@ -25,10 +27,16 @@ class SimuladorTheosRPA {
 
   async carregarExcel() {
     try {
+      // 🔄 RPA AGORA CARREGA EXCLUSIVAMENTE DO LOG_FINANCEIRO.XLSX
+      await LogFinanceiro.ensureLogFinanceiro();
+      
       if (!fs.existsSync(this.arquivoExcel)) {
         this._log(`Arquivo não encontrado: ${this.arquivoExcel}`);
         return false;
       }
+
+      // 🔄 Pequeno delay para garantir que o arquivo foi sincronizado recentemente
+      await new Promise(resolve => setTimeout(resolve, 150));
 
       const wb = new ExcelJS.Workbook();
       await wb.xlsx.readFile(this.arquivoExcel);
@@ -53,10 +61,10 @@ class SimuladorTheosRPA {
       this.worksheet = ws;
       this.header = header;
       this.df = rows;
-      this._log(`Arquivo carregado: ${rows.length} linhas`);
+      this._log(`✅ [RPA] Arquivo log_financeiro.xlsx carregado: ${rows.length} linhas`);
       return true;
     } catch (err) {
-      this._log(`Erro ao carregar Excel: ${err}`);
+      this._log(`❌ [RPA] Erro ao carregar Excel: ${err}`);
       return false;
     }
   }
@@ -97,7 +105,15 @@ class SimuladorTheosRPA {
     const SUCESSO = 2;
     const ERRO = 3;
 
-    const pendentes = this.df.filter(r => Number(r['STATUS_THEOS'] || 0) === PENDENTE);
+    // Rastrear vendas processadas nesta execução
+    const vendasProcessadasComSucesso = [];
+    const vendasProcessadasComErro = [];
+
+    const pendentes = this.df.filter(r => {
+      const status = Number(r['STATUS_THEOS'] || 0);
+      return status === PENDENTE || status === 1; // Considerar STATUS_THEOS=1 como pendente também
+    });
+
     if (pendentes.length === 0) {
       this._log('Nenhuma venda pendente para processar');
       return true;
@@ -106,10 +122,28 @@ class SimuladorTheosRPA {
     this._log(`Encontradas ${pendentes.length} vendas pendentes`);
     const t0 = Date.now();
 
-    // process each
+    // Processar cada venda uma por uma COM notificação de progresso
+    let processadas = 0;
     for (let i = 0; i < this.df.length; i++) {
       const linha = this.df[i];
       if (Number(linha['STATUS_THEOS'] || 0) !== PENDENTE) continue;
+
+      processadas++;
+      const id_venda = linha['ID_VENDA'];
+      
+      // 🔔 Notificar que está processando esta venda
+      if (this.onVendaProcessando) {
+        this.onVendaProcessando({
+          tipo: 'processando',
+          id_venda,
+          posicao: processadas,
+          total: pendentes.length,
+          mensagem: `Lançando ${processadas}/${pendentes.length}: ${linha['PRODUTO'] || 'Produto desconhecido'}`
+        });
+      }
+
+      // Simular delay de processamento (como se fosse comunicação com servidor)
+      await new Promise(resolve => setTimeout(resolve, 500));
 
       const tempoInicio = Date.now();
       let validacao = true;
@@ -133,7 +167,19 @@ class SimuladorTheosRPA {
         linha['STATUS_THEOS'] = ERRO;
         linha['LOG_ERRO_THEOS'] = logErro;
         this.estatisticas.erros += 1;
+        vendasProcessadasComErro.push(linha);
         this._log(`Linha ${i + 1} falhou validação: ${logErro}`);
+        
+        // Notificar erro
+        if (this.onVendaProcessando) {
+          this.onVendaProcessando({
+            tipo: 'erro',
+            id_venda,
+            posicao: processadas,
+            total: pendentes.length,
+            mensagem: `Erro ao lançar: ${logErro}`
+          });
+        }
       } else {
         // Simulate processing success (simple random error simulation)
         const taxaErro = 0.05;
@@ -141,12 +187,36 @@ class SimuladorTheosRPA {
           linha['STATUS_THEOS'] = ERRO;
           linha['LOG_ERRO_THEOS'] = 'Erro simulado durante processamento';
           this.estatisticas.erros += 1;
+          vendasProcessadasComErro.push(linha);
           this._log(`Linha ${i + 1} processada com ERRO (simulado)`);
+          
+          // Notificar erro
+          if (this.onVendaProcessando) {
+            this.onVendaProcessando({
+              tipo: 'erro',
+              id_venda,
+              posicao: processadas,
+              total: pendentes.length,
+              mensagem: 'Erro simulado durante processamento'
+            });
+          }
         } else {
           linha['STATUS_THEOS'] = SUCESSO;
           linha['DATA_SINCRONIZACAO'] = dayjs().format('YYYY-MM-DD HH:mm:ss');
           this.estatisticas.sucessos += 1;
+          vendasProcessadasComSucesso.push(linha);
           this._log(`Linha ${i + 1} processada com SUCESSO`);
+          
+          // 🔔 Notificar sucesso
+          if (this.onVendaProcessando) {
+            this.onVendaProcessando({
+              tipo: 'sucesso',
+              id_venda,
+              posicao: processadas,
+              total: pendentes.length,
+              mensagem: `✅ Lançada: ${linha['PRODUTO'] || 'Produto desconhecido'}`
+            });
+          }
         }
       }
 
@@ -159,11 +229,17 @@ class SimuladorTheosRPA {
     const tempoTotal = Date.now() - t0;
     this.estatisticas.tempo_total_ms = tempoTotal;
 
+    // Chamar atualização do banco após processamento
+    await this.atualizarBancoDeDados(vendasProcessadasComSucesso, vendasProcessadasComErro);
+
     return true;
   }
 
   async salvarExcel() {
     try {
+      // 🔄 SALVAR APENAS O LOG_FINANCEIRO.XLSX
+      // O banco_dados.xlsx não é mais atualizado pelo RPA
+      
       const wb = this.workbook || new ExcelJS.Workbook();
       const ws = this.worksheet || wb.addWorksheet('Log Financeiro');
 
@@ -195,12 +271,77 @@ class SimuladorTheosRPA {
       }
 
       await wb.xlsx.writeFile(this.arquivoExcel);
-      this._log(`Arquivo Excel salvo: ${this.arquivoExcel}`);
+      this._log(`✅ [RPA] Log financeiro salvo: ${this.arquivoExcel}`);
       return true;
     } catch (err) {
-      this._log(`Erro ao salvar Excel: ${err}`);
+      this._log(`❌ [RPA] Erro ao salvar log: ${err}`);
       return false;
     }
+  }
+
+  async atualizarBancoDeDados(vendasProcessadasComSucesso = [], vendasProcessadasComErro = []) {
+    if (!this.df) {
+      this._log('Nenhum dado carregado para atualizar o banco de dados');
+      return false;
+    }
+
+    try {
+      // 🔄 RPA AGORA ATUALIZA APENAS O LOG_FINANCEIRO.XLSX
+      // Não há mais sincronização com banco_dados.xlsx
+      
+      for (const venda of vendasProcessadasComSucesso) {
+        const idVenda = venda['ID_VENDA'];
+        if (!idVenda) {
+          this._log(`ID_VENDA não encontrado para venda processada com sucesso, pulando`);
+          continue;
+        }
+        
+        // Usar módulo de log para atualizar status
+        await LogFinanceiro.marcarComoLancada(idVenda);
+        this._log(`✅ [RPA] Venda ${idVenda} marcada como lançada no log`);
+
+        // Atualizar no DataFrame para manter sincronia com Excel
+        const linhaExcel = this.df.find(row => row['ID_VENDA'] === idVenda);
+        if (linhaExcel) {
+          linhaExcel['STATUS_LANCADO'] = 1;
+          linhaExcel['STATUS'] = 'LANÇADO';
+          linhaExcel['STATUS_THEOS'] = 2;
+          linhaExcel['DATA_SINCRONIZACAO'] = venda['DATA_SINCRONIZACAO'];
+        }
+      }
+
+      for (const venda of vendasProcessadasComErro) {
+        const idVenda = venda['ID_VENDA'];
+        if (!idVenda) {
+          this._log(`ID_VENDA não encontrado para venda processada com erro, pulando`);
+          continue;
+        }
+        
+        // Usar módulo de log para marcar erro
+        await LogFinanceiro.marcarComoErro(idVenda, venda['LOG_ERRO_THEOS']);
+        this._log(`⚠️ [RPA] Venda ${idVenda} marcada com erro no log`);
+        
+        // Atualizar no DataFrame
+        const linhaExcel = this.df.find(row => row['ID_VENDA'] === idVenda);
+        if (linhaExcel) {
+          linhaExcel['LOG_ERRO_THEOS'] = venda['LOG_ERRO_THEOS'];
+          linhaExcel['STATUS'] = 'ERRO';
+        }
+      }
+
+      this._log(`✅ [RPA] Log atualizado: ${vendasProcessadasComSucesso.length} lançadas, ${vendasProcessadasComErro.length} com erro`);
+      return true;
+    } catch (err) {
+      this._log(`❌ [RPA] Erro ao atualizar log: ${err}`);
+      return false;
+    }
+  }
+
+  // ⚠️ MÉTODO REMOVIDO - RPA NÃO SINCRONIZA MAIS COM BANCO_DADOS.XLSX
+  // O RPA trabalha exclusivamente com log_financeiro.xlsx
+  async sincronizarComBancoDados(vendasProcessadasComSucesso = [], vendasProcessadasComErro = []) {
+    this._log('[RPA] ⚠️ sincronizarComBancoDados() está deprecated - RPA trabalha apenas com log_financeiro.xlsx');
+    return true; // Manter compatibilidade mas não fazer nada
   }
 
   obter_relatorio() {

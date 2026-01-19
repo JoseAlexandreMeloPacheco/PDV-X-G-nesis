@@ -1,44 +1,60 @@
 {
-  "name": "pdv-electron",
+  "name": "x-genesis-rpa",
   "version": "0.1.0",
-  "description": "PDV migrated scaffold from Python to Electron (RPA support)",
+  "description": "X-Gênesis RPA migrated scaffold from Python to Electron",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "postinstall": "npx playwright install chromium && npx electron-builder install-app-deps",
     "simulador": "node scripts/run-simulador.js",
     "dist": "electron-builder --win",
-    "package": "electron-builder --dir"
+    "package": "electron-builder --dir",
+    "test-init": "node scripts/test-initialization.js"
   },
   "keywords": [],
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "chokidar": "^3.6.0",
     "dayjs": "^1.11.9",
+    "electron-squirrel-startup": "^1.0.1",
     "exceljs": "^4.3.0",
-    "playwright": "^1.40.0",
-    "sql.js": "^1.8.0"
+    "playwright": "^1.40.0"
   },
   "devDependencies": {
     "electron": "^24.8.0",
-    "electron-builder": "^24.0.0",
+    "electron-builder": "^24.13.3",
     "electron-rebuild": "^3.2.9"
   },
   "build": {
-    "appId": "com.xgenesis.pdv",
-    "productName": "PDV X-Gênesis",
+    "appId": "com.xgenesis.rpa",
+    "productName": "X-Gênesis RPA",
+    "directories": {
+      "buildResources": "dados"
+    },
     "files": [
-      "**/*"
+      "**/*",
+      "!.git",
+      "!.venv",
+      "!dist",
+      "!scripts",
+      "!.github",
+      "!dados/*.xlsx"
     ],
-    "extraResources": [
-      {
-        "from": "node_modules/sql.js/dist/sql-wasm.wasm",
-        "to": "sql-wasm.wasm"
-      }
-    ],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
     "win": {
       "target": [
-        "nsis"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     }
   }
