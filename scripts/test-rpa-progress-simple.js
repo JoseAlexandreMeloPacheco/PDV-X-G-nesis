@@ -46,7 +46,7 @@ async function main() {
     if (!loaded) throw new Error('Falha ao carregar Excel');
     
     const totalLinhas = simulador.df.length;
-    const pendentes = simulador.df.filter(r => Number(r['STATUS_THEOS'] || 0) === 0).length;
+    const pendentes = simulador.df.filter(r => Number(r['STATUS_DESTINO'] || 0) === 0).length;
     console.log(`✅ ${totalLinhas} linhas carregadas (${pendentes} pendentes)\n`);
 
     if (pendentes === 0) {

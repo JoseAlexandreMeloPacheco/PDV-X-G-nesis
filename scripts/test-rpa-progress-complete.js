@@ -26,7 +26,7 @@ async function criarVendasPendentes() {
   // Definir cabeçalhos
   worksheet.addRow([
     'ID_VENDA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO', 'VALOR_TOTAL',
-    'DATA_HORA', 'STATUS_THEOS', 'LOG_ERRO_THEOS', 'DATA_SINCRONIZACAO'
+    'DATA_HORA', 'STATUS_DESTINO', 'LOG_ERRO_DESTINO', 'DATA_SINCRONIZACAO'
   ]);
 
   // Adicionar 3 vendas pendentes
@@ -41,7 +41,7 @@ async function criarVendasPendentes() {
       valor,
       valor * i,
       dayjs().format('YYYY-MM-DD HH:mm:ss'),
-      0, // STATUS_THEOS = PENDENTE
+      0, // STATUS_DESTINO = PENDENTE
       '',
       ''
     ]);
@@ -90,7 +90,7 @@ async function main() {
     if (!loaded) throw new Error('Falha ao carregar Excel');
     
     const totalLinhas = simulador.df.length;
-    const pendentes = simulador.df.filter(r => Number(r['STATUS_THEOS'] || 0) === 0).length;
+    const pendentes = simulador.df.filter(r => Number(r['STATUS_DESTINO'] || 0) === 0).length;
     console.log(`✅ ${totalLinhas} linhas carregadas (${pendentes} pendentes)\n`);
 
     if (pendentes === 0) {

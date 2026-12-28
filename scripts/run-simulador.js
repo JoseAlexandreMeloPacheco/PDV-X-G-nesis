@@ -1,5 +1,5 @@
 const path = require('path');
-const SimuladorTheosRPA = require('../src/rpa/simulador');
+const SimuladorDestinoRPA = require('../src/rpa/simulador');
 const Persistencia = require('../src/persistencia');
 
 (async () => {
@@ -7,7 +7,7 @@ const Persistencia = require('../src/persistencia');
   await Persistencia.ready;
   
   const arquivo = path.join(__dirname, '..', 'dados', 'log_financeiro.xlsx');
-  const sim = new SimuladorTheosRPA(arquivo);
+  const sim = new SimuladorDestinoRPA(arquivo);
 
   const ok = await sim.carregarExcel();
   if (!ok) {

@@ -44,7 +44,7 @@ async function main() {
     let simulador = new SimuladorClass(logFile);
     let carregou = await simulador.carregarExcel();
     let linhas = simulador.df ? simulador.df.length : 0;
-    let pendentes = simulador.df ? simulador.df.filter(r => Number(r['STATUS_THEOS'] || 0) === 0).length : 0;
+    let pendentes = simulador.df ? simulador.df.filter(r => Number(r['STATUS_DESTINO'] || 0) === 0).length : 0;
     console.log(`   Linhas carregadas: ${linhas}`);
     console.log(`   Vendas pendentes: ${pendentes}`);
     if (pendentes === 0) {
@@ -63,7 +63,7 @@ async function main() {
     simulador = new SimuladorClass(logFile);
     carregou = await simulador.carregarExcel();
     linhas = simulador.df ? simulador.df.length : 0;
-    pendentes = simulador.df ? simulador.df.filter(r => Number(r['STATUS_THEOS'] || 0) === 0).length : 0;
+    pendentes = simulador.df ? simulador.df.filter(r => Number(r['STATUS_DESTINO'] || 0) === 0).length : 0;
     console.log(`   Linhas carregadas: ${linhas}`);
     console.log(`   Vendas pendentes: ${pendentes}`);
     if (pendentes > 0) {

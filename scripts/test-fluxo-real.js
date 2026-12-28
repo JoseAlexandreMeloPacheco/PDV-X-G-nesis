@@ -65,7 +65,7 @@ async function testFluxoReal() {
       ws.addRow([
         'ID_VENDA', 'CATEGORIA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO',
         'VALOR_TOTAL', 'DATA_HORA', 'STATUS', 'OBSERVACOES', 'USUARIO',
-        'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'STATUS_LANCADO'
+        'STATUS_DESTINO', 'DATA_SINCRONIZACAO', 'LOG_ERRO_DESTINO', 'STATUS_LANCADO'
       ]);
     } else {
       await wbLog.xlsx.readFile(logPath);
@@ -83,9 +83,9 @@ async function testFluxoReal() {
       'pendente',                  // STATUS
       'Teste de fluxo RPA',        // OBSERVACOES
       'teste',                     // USUARIO
-      0,                           // STATUS_THEOS (pendente)
+      0,                           // STATUS_DESTINO (pendente)
       null,                        // DATA_SINCRONIZACAO
-      '',                          // LOG_ERRO_THEOS
+      '',                          // LOG_ERRO_DESTINO
       0                            // STATUS_LANCADO (não lançado)
     ]);
     

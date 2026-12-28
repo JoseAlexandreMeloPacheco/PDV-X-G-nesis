@@ -29,7 +29,7 @@ try {
   if (!fs.existsSync(excelPath)) {
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Log Financeiro');
-    const header = ['ID_VENDA','CATEGORIA','PRODUTO','QUANTIDADE','VALOR_UNITARIO','VALOR_TOTAL','DATA_HORA','STATUS','OBSERVACOES','USUARIO','STATUS_THEOS','DATA_SINCRONIZACAO','LOG_ERRO_THEOS','STATUS_LANCADO'];
+    const header = ['ID_VENDA','CATEGORIA','PRODUTO','QUANTIDADE','VALOR_UNITARIO','VALOR_TOTAL','DATA_HORA','STATUS','OBSERVACOES','USUARIO','STATUS_DESTINO','DATA_SINCRONIZACAO','LOG_ERRO_DESTINO','STATUS_LANCADO'];
     ws.addRow(header);
     wb.xlsx.writeFileSync(excelPath);
     console.log('✅ Arquivo Excel criado:', excelPath);

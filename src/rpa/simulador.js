@@ -4,7 +4,7 @@ const fs = require('fs');
 const dayjs = require('dayjs');
 const LogFinanceiro = require('../log'); // 📊 Módulo independente para gerenciar log
 
-class SimuladorTheosRPA {
+class SimuladorDestinoRPA {
   constructor(arquivoExcel, onVendaProcessando = null) {
     this.arquivoExcel = arquivoExcel || LogFinanceiro.LOG_FINANCEIRO_PATH;
     this.df = null; // will hold rows as array of objects
@@ -110,8 +110,8 @@ class SimuladorTheosRPA {
     const vendasProcessadasComErro = [];
 
     const pendentes = this.df.filter(r => {
-      const status = Number(r['STATUS_THEOS'] || 0);
-      return status === PENDENTE || status === 1; // Considerar STATUS_THEOS=1 como pendente também
+      const status = Number(r['STATUS_DESTINO'] || 0);
+      return status === PENDENTE || status === 1; // Considerar STATUS_DESTINO=1 como pendente também
     });
 
     if (pendentes.length === 0) {
@@ -126,7 +126,7 @@ class SimuladorTheosRPA {
     let processadas = 0;
     for (let i = 0; i < this.df.length; i++) {
       const linha = this.df[i];
-      if (Number(linha['STATUS_THEOS'] || 0) !== PENDENTE) continue;
+      if (Number(linha['STATUS_DESTINO'] || 0) !== PENDENTE) continue;
 
       processadas++;
       const id_venda = linha['ID_VENDA'];
@@ -164,8 +164,8 @@ class SimuladorTheosRPA {
       if (!dok) { validacao = false; logErro = `Validação de Data/Hora falhou: ${dmsg}`; }
 
       if (!validacao) {
-        linha['STATUS_THEOS'] = ERRO;
-        linha['LOG_ERRO_THEOS'] = logErro;
+        linha['STATUS_DESTINO'] = ERRO;
+        linha['LOG_ERRO_DESTINO'] = logErro;
         this.estatisticas.erros += 1;
         vendasProcessadasComErro.push(linha);
         this._log(`Linha ${i + 1} falhou validação: ${logErro}`);
@@ -184,8 +184,8 @@ class SimuladorTheosRPA {
         // Simulate processing success (simple random error simulation)
         const taxaErro = 0.05;
         if (Math.random() < taxaErro) {
-          linha['STATUS_THEOS'] = ERRO;
-          linha['LOG_ERRO_THEOS'] = 'Erro simulado durante processamento';
+          linha['STATUS_DESTINO'] = ERRO;
+          linha['LOG_ERRO_DESTINO'] = 'Erro simulado durante processamento';
           this.estatisticas.erros += 1;
           vendasProcessadasComErro.push(linha);
           this._log(`Linha ${i + 1} processada com ERRO (simulado)`);
@@ -201,7 +201,7 @@ class SimuladorTheosRPA {
             });
           }
         } else {
-          linha['STATUS_THEOS'] = SUCESSO;
+          linha['STATUS_DESTINO'] = SUCESSO;
           linha['DATA_SINCRONIZACAO'] = dayjs().format('YYYY-MM-DD HH:mm:ss');
           this.estatisticas.sucessos += 1;
           vendasProcessadasComSucesso.push(linha);
@@ -305,7 +305,7 @@ class SimuladorTheosRPA {
         if (linhaExcel) {
           linhaExcel['STATUS_LANCADO'] = 1;
           linhaExcel['STATUS'] = 'LANÇADO';
-          linhaExcel['STATUS_THEOS'] = 2;
+          linhaExcel['STATUS_DESTINO'] = 2;
           linhaExcel['DATA_SINCRONIZACAO'] = venda['DATA_SINCRONIZACAO'];
         }
       }
@@ -318,13 +318,13 @@ class SimuladorTheosRPA {
         }
         
         // Usar módulo de log para marcar erro
-        await LogFinanceiro.marcarComoErro(idVenda, venda['LOG_ERRO_THEOS']);
+        await LogFinanceiro.marcarComoErro(idVenda, venda['LOG_ERRO_DESTINO']);
         this._log(`⚠️ [RPA] Venda ${idVenda} marcada com erro no log`);
         
         // Atualizar no DataFrame
         const linhaExcel = this.df.find(row => row['ID_VENDA'] === idVenda);
         if (linhaExcel) {
-          linhaExcel['LOG_ERRO_THEOS'] = venda['LOG_ERRO_THEOS'];
+          linhaExcel['LOG_ERRO_DESTINO'] = venda['LOG_ERRO_DESTINO'];
           linhaExcel['STATUS'] = 'ERRO';
         }
       }
@@ -356,4 +356,4 @@ class SimuladorTheosRPA {
   }
 }
 
-module.exports = SimuladorTheosRPA;
+module.exports = SimuladorDestinoRPA;

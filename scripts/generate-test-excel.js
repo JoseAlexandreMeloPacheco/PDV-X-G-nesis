@@ -12,7 +12,7 @@ const { v4: uuidv4 } = require('uuid');
     const COLUNAS = [
       'ID_VENDA', 'CATEGORIA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO',
       'VALOR_TOTAL', 'DATA_HORA', 'STATUS', 'OBSERVACOES', 'USUARIO',
-      'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'STATUS_LANCADO'
+      'STATUS_DESTINO', 'DATA_SINCRONIZACAO', 'LOG_ERRO_DESTINO', 'STATUS_LANCADO'
     ];
 
     const wb = new ExcelJS.Workbook();

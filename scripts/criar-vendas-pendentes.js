@@ -68,7 +68,7 @@ async function criarVendasPendentes() {
         'registrada',
         'Venda de teste para RPA',
         'sistema-teste',
-        0,  // STATUS_THEOS = 0 (não sincronizado)
+        0,  // STATUS_DESTINO = 0 (não sincronizado)
         '',
         '',
         0   // STATUS_LANCADO = 0 (pendente)

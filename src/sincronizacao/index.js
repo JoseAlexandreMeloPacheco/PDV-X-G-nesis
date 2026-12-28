@@ -175,9 +175,9 @@ async function ensureLogFinanceiro() {
         'STATUS',
         'OBSERVACOES',
         'USUARIO',
-        'STATUS_THEOS',
+        'STATUS_DESTINO',
         'DATA_SINCRONIZACAO',
-        'LOG_ERRO_THEOS',
+        'LOG_ERRO_DESTINO',
         'STATUS_LANCADO'
       ]);
       
@@ -363,7 +363,7 @@ async function syncExcel(origem = null) {
             dados: { 
               STATUS: statusFinal.status,
               STATUS_LANCADO: statusFinal.lancado,
-              STATUS_THEOS: statusFinal.theos
+              STATUS_DESTINO: statusFinal.destino
             } 
           });
         }
@@ -374,7 +374,7 @@ async function syncExcel(origem = null) {
             dados: { 
               STATUS: statusFinal.status,
               STATUS_LANCADO: statusFinal.lancado,
-              STATUS_THEOS: statusFinal.theos
+              STATUS_DESTINO: statusFinal.destino
             } 
           });
         }
@@ -442,7 +442,7 @@ function determinarStatusFinal(statusBanco, statusLog, origem) {
     return {
       status: 'LANÇADO',
       lancado: 1,
-      theos: 2, // 2 = Sucesso
+      destino: 2, // 2 = Sucesso
       atualizarBanco: statusBanco !== 'LANCADO',
       atualizarLog: statusLog !== 'LANCADO'
     };
@@ -453,7 +453,7 @@ function determinarStatusFinal(statusBanco, statusLog, origem) {
     return {
       status: statusBanco === 'LANCADO' ? 'LANÇADO' : statusBanco,
       lancado: statusBanco === 'LANCADO' ? 1 : 0,
-      theos: statusBanco === 'LANCADO' ? 2 : (statusBanco === 'ERRO' ? 3 : 0),
+      destino: statusBanco === 'LANCADO' ? 2 : (statusBanco === 'ERRO' ? 3 : 0),
       atualizarBanco: false,
       atualizarLog: true
     };
@@ -463,7 +463,7 @@ function determinarStatusFinal(statusBanco, statusLog, origem) {
     return {
       status: statusLog === 'LANCADO' ? 'LANÇADO' : statusLog,
       lancado: statusLog === 'LANCADO' ? 1 : 0,
-      theos: statusLog === 'LANCADO' ? 2 : (statusLog === 'ERRO' ? 3 : 0),
+      destino: statusLog === 'LANCADO' ? 2 : (statusLog === 'ERRO' ? 3 : 0),
       atualizarBanco: true,
       atualizarLog: false
     };
@@ -474,7 +474,7 @@ function determinarStatusFinal(statusBanco, statusLog, origem) {
   return {
     status: statusVencedor === 'LANCADO' ? 'LANÇADO' : statusVencedor,
     lancado: statusVencedor === 'LANCADO' ? 1 : 0,
-    theos: statusVencedor === 'LANCADO' ? 2 : (statusVencedor === 'ERRO' ? 3 : 0),
+    destino: statusVencedor === 'LANCADO' ? 2 : (statusVencedor === 'ERRO' ? 3 : 0),
     atualizarBanco: statusVencedor !== statusBanco,
     atualizarLog: statusVencedor !== statusLog
   };
@@ -662,8 +662,8 @@ async function processarVendasPendentes(onProgress = null) {
     const vendasLog = await lerLogFinanceiro();
     const pendentes = vendasLog.filter(v => {
       const statusLancado = Number(v.STATUS_LANCADO || 0);
-      const statusTheos = Number(v.STATUS_THEOS || 0);
-      return statusLancado === 0 && statusTheos !== 2; // Não lançada e não sucesso
+      const statusDestino = Number(v.STATUS_DESTINO || 0);
+      return statusLancado === 0 && statusDestino !== 2; // Não lançada e não sucesso
     });
     
     if (pendentes.length === 0) {
@@ -703,8 +703,8 @@ async function processarVendasPendentes(onProgress = null) {
       const sucesso = Math.random() > 0.05;
       
       const dadosAtualizacao = sucesso 
-        ? { STATUS: 'LANÇADO', STATUS_LANCADO: 1, STATUS_THEOS: 2 }
-        : { STATUS: 'ERRO', STATUS_LANCADO: 0, STATUS_THEOS: 3, LOG_ERRO_THEOS: 'Erro simulado' };
+        ? { STATUS: 'LANÇADO', STATUS_LANCADO: 1, STATUS_DESTINO: 2 }
+        : { STATUS: 'ERRO', STATUS_LANCADO: 0, STATUS_DESTINO: 3, LOG_ERRO_DESTINO: 'Erro simulado' };
       
       // 3️⃣ Atualizar AMBOS os arquivos
       const resultLog = await atualizarStatusNoLog(idVenda, dadosAtualizacao);
@@ -770,7 +770,7 @@ async function processarVendasPendentes(onProgress = null) {
 
 /**
  * 🔄 SINCRONIZAR LOG → BANCO (Cópia explícita de status)
- * Copia o STATUS_LANCADO, STATUS_THEOS e STATUS do log para o banco
+ * Copia o STATUS_LANCADO, STATUS_DESTINO e STATUS do log para o banco
  * Usado após processamento RPA para garantir que o banco fica atualizado
  * @returns {Object} Resultado da sincronização
  */
@@ -864,9 +864,9 @@ async function adicionarVendaAoLog(dadosVenda) {
       dadosVenda.STATUS || 'PENDENTE',
       dadosVenda.OBSERVACOES || '',
       dadosVenda.USUARIO || '',
-      dadosVenda.STATUS_THEOS || 0,
+      dadosVenda.STATUS_DESTINO || 0,
       dadosVenda.DATA_SINCRONIZACAO || '',
-      dadosVenda.LOG_ERRO_THEOS || '',
+      dadosVenda.LOG_ERRO_DESTINO || '',
       dadosVenda.STATUS_LANCADO || 0
     ];
     

@@ -26,7 +26,7 @@ async function testFullFlow() {
     console.log('✅ Persistência inicializada\n');
 
     // 1. CRIAR VENDA E DEIXAR PENDENTE NO LOG_FINANCEIRO
-    console.log('1️⃣  Adicionando venda diretamente no log_financeiro.xlsx com STATUS_THEOS=0 (pendente)...');
+    console.log('1️⃣  Adicionando venda diretamente no log_financeiro.xlsx com STATUS_DESTINO=0 (pendente)...');
     const logFinanceiroPath = path.join(DATA_DIR, 'log_financeiro.xlsx');
     const vendaTestId = `REAL-TEST-${Date.now()}`;
     const dataVenda = dayjs().format('YYYY-MM-DD HH:mm:ss');
@@ -40,7 +40,7 @@ async function testFullFlow() {
       ws.addRow([
         'ID_VENDA', 'CATEGORIA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO',
         'VALOR_TOTAL', 'DATA_HORA', 'STATUS', 'OBSERVACOES', 'USUARIO',
-        'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'STATUS_LANCADO'
+        'STATUS_DESTINO', 'DATA_SINCRONIZACAO', 'LOG_ERRO_DESTINO', 'STATUS_LANCADO'
       ]);
     }
 
@@ -56,15 +56,15 @@ async function testFullFlow() {
       'pendente',                     // STATUS
       'Teste de sincronização RPA',   // OBSERVACOES
       'teste',                        // USUARIO
-      0,                              // STATUS_THEOS = 0 (PENDENTE)
+      0,                              // STATUS_DESTINO = 0 (PENDENTE)
       null,                           // DATA_SINCRONIZACAO
-      '',                             // LOG_ERRO_THEOS
+      '',                             // LOG_ERRO_DESTINO
       0                               // STATUS_LANCADO = 0 (NÃO LANÇADO)
     ]);
 
     await wbLog.xlsx.writeFile(logFinanceiroPath);
     console.log(`   ✓ Venda criada: ${vendaTestId}`);
-    console.log(`   ✓ Status no log: STATUS_THEOS=0 (pendente), STATUS_LANCADO=0 (não lançado)\n`);
+    console.log(`   ✓ Status no log: STATUS_DESTINO=0 (pendente), STATUS_LANCADO=0 (não lançado)\n`);
 
     // 2. VERIFICAR STATUS ANTES DO RPA
     console.log('2️⃣  Verificando status no banco_dados ANTES do RPA...');
@@ -128,7 +128,7 @@ async function testFullFlow() {
       const id = row.getCell(1).value;
       if (id === vendaTestId) {
         console.log(`   ID: ${row.getCell(1).value}`);
-        console.log(`   STATUS_THEOS (col 11): ${row.getCell(11).value}`);
+        console.log(`   STATUS_DESTINO (col 11): ${row.getCell(11).value}`);
         console.log(`   STATUS_LANCADO (col 14): ${row.getCell(14).value}`);
       }
     });

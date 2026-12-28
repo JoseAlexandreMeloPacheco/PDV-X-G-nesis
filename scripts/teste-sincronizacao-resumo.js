@@ -87,7 +87,7 @@ async function teste3() {
         STATUS: 'PENDENTE',
         OBSERVACOES: 'Venda de teste',
         USUARIO: 'teste',
-        STATUS_THEOS: 0,
+        STATUS_DESTINO: 0,
         STATUS_LANCADO: 0
       },
       {
@@ -101,7 +101,7 @@ async function teste3() {
         STATUS: 'PENDENTE',
         OBSERVACOES: 'Venda de teste',
         USUARIO: 'teste',
-        STATUS_THEOS: 0,
+        STATUS_DESTINO: 0,
         STATUS_LANCADO: 0
       },
       {
@@ -115,7 +115,7 @@ async function teste3() {
         STATUS: 'PENDENTE',
         OBSERVACOES: 'Venda de teste',
         USUARIO: 'teste',
-        STATUS_THEOS: 0,
+        STATUS_DESTINO: 0,
         STATUS_LANCADO: 0
       }
     ];

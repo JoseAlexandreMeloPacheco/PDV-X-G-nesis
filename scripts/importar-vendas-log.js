@@ -43,7 +43,7 @@ async function importarVendas() {
     wsVendas.addRow([
       'ID_VENDA', 'CATEGORIA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO',
       'VALOR_TOTAL', 'DATA_HORA', 'STATUS', 'OBSERVACOES', 'USUARIO',
-      'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'STATUS_LANCADO'
+      'STATUS_DESTINO', 'DATA_SINCRONIZACAO', 'LOG_ERRO_DESTINO', 'STATUS_LANCADO'
     ]);
   }
 
@@ -93,9 +93,9 @@ async function importarVendas() {
             venda.STATUS || 'finalizada',
             venda.OBSERVACOES || '',
             venda.USUARIO || 'sistema',
-            venda.STATUS_THEOS || 2,
+            venda.STATUS_DESTINO || 2,
             venda.DATA_SINCRONIZACAO || new Date().toISOString(),
-            venda.LOG_ERRO_THEOS || '',
+            venda.LOG_ERRO_DESTINO || '',
             venda.STATUS_LANCADO || 1
           ]);
           imported++;
@@ -103,9 +103,9 @@ async function importarVendas() {
           console.log(`Updating existing venda ${venda.ID_VENDA}`);
           // Atualizar venda existente
           existingRow.getCell(9).value = venda.STATUS || 'finalizada'; // STATUS
-          existingRow.getCell(12).value = venda.STATUS_THEOS || 2; // STATUS_THEOS
+          existingRow.getCell(12).value = venda.STATUS_DESTINO || 2; // STATUS_DESTINO
           existingRow.getCell(13).value = venda.DATA_SINCRONIZACAO || new Date().toISOString(); // DATA_SINCRONIZACAO
-          existingRow.getCell(14).value = venda.LOG_ERRO_THEOS || ''; // LOG_ERRO_THEOS
+          existingRow.getCell(14).value = venda.LOG_ERRO_DESTINO || ''; // LOG_ERRO_DESTINO
           existingRow.getCell(15).value = venda.STATUS_LANCADO || 1; // STATUS_LANCADO
           imported++;
         }

@@ -47,7 +47,7 @@ const Persistencia = require('../src/persistencia');
     const filePath = path.join(DATA_DIR, 'log_financeiro.xlsx');
 
     const COLUNAS = [
-      'ID_PDV','ID_PRODUTO','DATA_HORA','CATEGORIA','PRODUTO','QUANTIDADE','VALOR_UNITARIO','VALOR_TOTAL','OPERADOR','CADASTRADO','STATUS_THEOS','DATA_SINCRONIZACAO','LOG_ERRO_THEOS','OBSERVACOES'
+      'ID_PDV','ID_PRODUTO','DATA_HORA','CATEGORIA','PRODUTO','QUANTIDADE','VALOR_UNITARIO','VALOR_TOTAL','OPERADOR','CADASTRADO','STATUS_DESTINO','DATA_SINCRONIZACAO','LOG_ERRO_DESTINO','OBSERVACOES'
     ];
 
     const wb = fs.existsSync(filePath) ? new ExcelJS.Workbook() : new ExcelJS.Workbook();
@@ -67,9 +67,9 @@ const Persistencia = require('../src/persistencia');
     row.push(venda.valor_subtotal || 0);
     row.push(venda.usuario || '');
     row.push(venda.cadastrado || 'Sim');
-    row.push(venda.status_theos || 0);
+    row.push(venda.status_destino || 0);
     row.push(venda.data_sincronizacao || '');
-    row.push(venda.log_erro_theos || '');
+    row.push(venda.log_erro_destino || '');
     row.push(venda.observacoes || '');
 
     ws.addRow(row);

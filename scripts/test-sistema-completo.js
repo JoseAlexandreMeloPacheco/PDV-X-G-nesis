@@ -301,9 +301,9 @@ async function main() {
       STATUS: 'pendente',
       OBSERVACOES: 'Teste RPA',
       USUARIO: 'teste',
-      STATUS_THEOS: 0,
+      STATUS_DESTINO: 0,
       DATA_SINCRONIZACAO: '',
-      LOG_ERRO_THEOS: '',
+      LOG_ERRO_DESTINO: '',
       STATUS_LANCADO: 0
     };
     sim.df.push(vendaPendente);
@@ -319,7 +319,7 @@ async function main() {
     const vendasPendentes = sim.df.filter(v => Number(v.STATUS_LANCADO || 0) === 0);
     for (const venda of vendasPendentes) {
       venda.STATUS_LANCADO = 1;
-      venda.STATUS_THEOS = 1;
+      venda.STATUS_DESTINO = 1;
       venda.DATA_SINCRONIZACAO = new Date().toISOString();
     }
     await sim.salvarExcel();

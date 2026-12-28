@@ -600,9 +600,9 @@ ipcMain.handle('persistencia:registrar-venda', async (event, vendaDados) => {
         STATUS: 'PENDENTE',
         OBSERVACOES: vendaDados.observacoes || '',
         USUARIO: vendaDados.usuario || 'sistema',
-        STATUS_THEOS: 0,
+        STATUS_DESTINO: 0,
         DATA_SINCRONIZACAO: '',
-        LOG_ERRO_THEOS: '',
+        LOG_ERRO_DESTINO: '',
         STATUS_LANCADO: 0
       };
       
@@ -788,7 +788,7 @@ ipcMain.handle('persistencia:exportar-vendas-excel', async (event, vendas) => {
       const ExcelJS = require('exceljs');
       const wb = new ExcelJS.Workbook();
       const ws = wb.addWorksheet('Log Financeiro');
-      const header = ['ID_VENDA','CATEGORIA','PRODUTO','QUANTIDADE','VALOR_UNITARIO','VALOR_TOTAL','DATA_HORA','STATUS','OBSERVACOES','USUARIO','STATUS_THEOS','DATA_SINCRONIZACAO','LOG_ERRO_THEOS'];
+      const header = ['ID_VENDA','CATEGORIA','PRODUTO','QUANTIDADE','VALOR_UNITARIO','VALOR_TOTAL','DATA_HORA','STATUS','OBSERVACOES','USUARIO','STATUS_DESTINO','DATA_SINCRONIZACAO','LOG_ERRO_DESTINO'];
       ws.addRow(header);
       await wb.xlsx.writeFile(simulador.arquivoExcel);
       loaded = await simulador.carregarExcel();
@@ -796,7 +796,7 @@ ipcMain.handle('persistencia:exportar-vendas-excel', async (event, vendas) => {
     const now = new Date();
     const dataHora = now.toISOString().replace('T',' ').substring(0,19);
     simulador.df = simulador.df || [];
-    simulador.header = simulador.header || ['ID_VENDA','CATEGORIA','PRODUTO','QUANTIDADE','VALOR_UNITARIO','VALOR_TOTAL','DATA_HORA','STATUS','OBSERVACOES','USUARIO','STATUS_THEOS','DATA_SINCRONIZACAO','LOG_ERRO_THEOS'];
+    simulador.header = simulador.header || ['ID_VENDA','CATEGORIA','PRODUTO','QUANTIDADE','VALOR_UNITARIO','VALOR_TOTAL','DATA_HORA','STATUS','OBSERVACOES','USUARIO','STATUS_DESTINO','DATA_SINCRONIZACAO','LOG_ERRO_DESTINO'];
     for (const venda of vendas) {
       // Evita duplicidade: só adiciona se não existir ID_VENDA igual
       if (!simulador.df.find(r => r.ID_VENDA === venda.id_venda)) {
@@ -811,9 +811,9 @@ ipcMain.handle('persistencia:exportar-vendas-excel', async (event, vendas) => {
           'STATUS': 'registrada',
           'OBSERVACOES': venda.observacoes || '',
           'USUARIO': venda.usuario || 'sistema',
-          'STATUS_THEOS': 0,
+          'STATUS_DESTINO': 0,
           'DATA_SINCRONIZACAO': '',
-          'LOG_ERRO_THEOS': ''
+          'LOG_ERRO_DESTINO': ''
         });
       }
     }
@@ -914,7 +914,7 @@ ipcMain.handle('rpa:processar-venda', async (event, vendaId) => {
     let vendaData = null;
 
     // Ensure required columns exist
-    const requiredColumns = ['STATUS_LANCADO', 'STATUS_THEOS', 'DATA_SINCRONIZACAO'];
+    const requiredColumns = ['STATUS_LANCADO', 'STATUS_DESTINO', 'DATA_SINCRONIZACAO'];
     ws.eachRow((row, rowNumber) => {
       if (rowNumber === 1) {
         row.eachCell((cell) => header.push(cell.value));
@@ -934,13 +934,13 @@ ipcMain.handle('rpa:processar-venda', async (event, vendaId) => {
 
       const idVendaCol = header.indexOf('ID_VENDA') + 1;
       const statusLancadoCol = header.indexOf('STATUS_LANCADO') + 1;
-      const statusTheosCol = header.indexOf('STATUS_THEOS') + 1;
+      const statusDestinoCol = header.indexOf('STATUS_DESTINO') + 1;
       const dataSincCol = header.indexOf('DATA_SINCRONIZACAO') + 1;
 
       if (row.getCell(idVendaCol).value == vendaId) {
         rowIndex = rowNumber;
         row.getCell(statusLancadoCol).value = 1;
-        row.getCell(statusTheosCol).value = 1;
+        row.getCell(statusDestinoCol).value = 1;
         row.getCell(dataSincCol).value = new Date().toISOString();
         vendaAtualizada = true;
         
@@ -975,7 +975,7 @@ ipcMain.handle('rpa:processar-venda', async (event, vendaId) => {
 
 /**
  * � Sincroniza explicitamente o status do log_financeiro para o banco_dados
- * Cópia forte de STATUS_LANCADO, STATUS_THEOS, etc.
+ * Cópia forte de STATUS_LANCADO, STATUS_DESTINO, etc.
  */
 ipcMain.handle('sincronizacao:sincronizar-log-para-banco', async (event) => {
   try {

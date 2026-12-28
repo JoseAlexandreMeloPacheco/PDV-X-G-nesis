@@ -180,7 +180,7 @@ async function criarBancoDadosInicial() {
   wsVendas.addRow([
     'ID_VENDA', 'CATEGORIA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO',
     'VALOR_TOTAL', 'DATA_HORA', 'STATUS', 'OBSERVACOES', 'USUARIO',
-    'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'STATUS_LANCADO'
+    'STATUS_DESTINO', 'DATA_SINCRONIZACAO', 'LOG_ERRO_DESTINO', 'STATUS_LANCADO'
   ]);
 
   // ABA 3: Histórico
@@ -188,7 +188,7 @@ async function criarBancoDadosInicial() {
   wsHistorico.addRow([
     'ID_VENDA', 'CATEGORIA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO',
     'VALOR_TOTAL', 'DATA_HORA', 'STATUS', 'OBSERVACOES', 'USUARIO',
-    'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'STATUS_LANCADO',
+    'STATUS_DESTINO', 'DATA_SINCRONIZACAO', 'LOG_ERRO_DESTINO', 'STATUS_LANCADO',
     'DATA_ARQUIVAMENTO'
   ]);
 
@@ -455,15 +455,15 @@ async function salvarVendasInterno(vendas) {
     ws.addRow([
       'ID_VENDA', 'CATEGORIA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO',
       'VALOR_TOTAL', 'DATA_HORA', 'STATUS', 'OBSERVACOES', 'USUARIO',
-      'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'STATUS_LANCADO'
+      'STATUS_DESTINO', 'DATA_SINCRONIZACAO', 'LOG_ERRO_DESTINO', 'STATUS_LANCADO'
     ]);
 
     vendas.forEach(v => {
       ws.addRow([
         v.ID_VENDA, v.CATEGORIA, v.PRODUTO, v.QUANTIDADE, v.VALOR_UNITARIO,
         v.VALOR_TOTAL, v.DATA_HORA, v.STATUS || 'registrada', v.OBSERVACOES || '',
-        v.USUARIO || 'sistema', v.STATUS_THEOS || 0, v.DATA_SINCRONIZACAO || new Date().toISOString(),
-        v.LOG_ERRO_THEOS || '', v.STATUS_LANCADO || 0
+        v.USUARIO || 'sistema', v.STATUS_DESTINO || 0, v.DATA_SINCRONIZACAO || new Date().toISOString(),
+        v.LOG_ERRO_DESTINO || '', v.STATUS_LANCADO || 0
       ]);
     });
 
@@ -556,7 +556,7 @@ async function salvarVendas(vendas) {
     ws.addRow([
       'ID_VENDA', 'CATEGORIA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO',
       'VALOR_TOTAL', 'DATA_HORA', 'STATUS', 'OBSERVACOES', 'USUARIO',
-      'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'STATUS_LANCADO'
+      'STATUS_DESTINO', 'DATA_SINCRONIZACAO', 'LOG_ERRO_DESTINO', 'STATUS_LANCADO'
     ]);
 
     vendas.forEach(v => {
@@ -571,9 +571,9 @@ async function salvarVendas(vendas) {
         v.STATUS || 'registrada',
         v.OBSERVACOES || '',
         v.USUARIO || 'sistema',
-        v.STATUS_THEOS || 0,
+        v.STATUS_DESTINO || 0,
         v.DATA_SINCRONIZACAO || new Date().toISOString(),
-        v.LOG_ERRO_THEOS || '',
+        v.LOG_ERRO_DESTINO || '',
         v.STATUS_LANCADO || 0
       ]);
     });
@@ -621,7 +621,7 @@ async function salvarHistorico(historico) {
     ws.addRow([
       'ID_VENDA', 'CATEGORIA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO',
       'VALOR_TOTAL', 'DATA_HORA', 'STATUS', 'OBSERVACOES', 'USUARIO',
-      'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'STATUS_LANCADO',
+      'STATUS_DESTINO', 'DATA_SINCRONIZACAO', 'LOG_ERRO_DESTINO', 'STATUS_LANCADO',
       'DATA_ARQUIVAMENTO'
     ]);
 
@@ -637,9 +637,9 @@ async function salvarHistorico(historico) {
         h.STATUS || 'arquivada',
         h.OBSERVACOES || '',
         h.USUARIO || 'sistema',
-        h.STATUS_THEOS || 0,
+        h.STATUS_DESTINO || 0,
         h.DATA_SINCRONIZACAO || '',
-        h.LOG_ERRO_THEOS || '',
+        h.LOG_ERRO_DESTINO || '',
         h.STATUS_LANCADO || 0,
         h.DATA_ARQUIVAMENTO || new Date().toISOString()
       ]);
@@ -950,9 +950,9 @@ class PersistenciaPDV {
         STATUS: 'registrada',
         OBSERVACOES: observacoes || '',
         USUARIO: usuario || 'sistema',
-        STATUS_THEOS: 0,
+        STATUS_DESTINO: 0,
         DATA_SINCRONIZACAO: new Date().toISOString(),
-        LOG_ERRO_THEOS: '',
+        LOG_ERRO_DESTINO: '',
         STATUS_LANCADO: 0
       });
 
@@ -1122,7 +1122,7 @@ class PersistenciaPDV {
       const { categorias, produtos } = await carregarProdutos();
 
       return vendas
-        .filter(v => v.STATUS_THEOS === 0)
+        .filter(v => v.STATUS_DESTINO === 0)
         .slice(0, limit)
         .map(v => {
           const produto = produtos.find(p => p.ID_PRODUTO === v.PRODUTO);
@@ -1206,9 +1206,9 @@ class PersistenciaPDV {
         status: v.STATUS,
         observacoes: v.OBSERVACOES,
         usuario: v.USUARIO,
-        status_theos: v.STATUS_THEOS || 0,
+        status_destino: v.STATUS_DESTINO || 0,
         data_sincronizacao: v.DATA_SINCRONIZACAO,
-        log_erro_theos: v.LOG_ERRO_THEOS,
+        log_erro_destino: v.LOG_ERRO_DESTINO,
         status_lancado: v.STATUS_LANCADO || 0
       }));
     } catch (e) {
@@ -1240,9 +1240,9 @@ class PersistenciaPDV {
         STATUS: vendaObj.status || 'registrada',
         OBSERVACOES: vendaObj.observacoes || '',
         USUARIO: vendaObj.usuario || 'sistema',
-        STATUS_THEOS: vendaObj.status_theos || 0,
+        STATUS_DESTINO: vendaObj.status_destino || 0,
         DATA_SINCRONIZACAO: vendaObj.data_sincronizacao || new Date().toISOString(),
-        LOG_ERRO_THEOS: vendaObj.log_erro_theos || '',
+        LOG_ERRO_DESTINO: vendaObj.log_erro_destino || '',
         STATUS_LANCADO: vendaObj.status_lancado || 0
       });
 
@@ -1483,7 +1483,7 @@ class PersistenciaPDV {
         wsVendas.addRow([
           'ID_VENDA', 'CATEGORIA', 'PRODUTO', 'QUANTIDADE', 'VALOR_UNITARIO',
           'VALOR_TOTAL', 'DATA_HORA', 'STATUS', 'OBSERVACOES', 'USUARIO',
-          'STATUS_THEOS', 'DATA_SINCRONIZACAO', 'LOG_ERRO_THEOS', 'STATUS_LANCADO'
+          'STATUS_DESTINO', 'DATA_SINCRONIZACAO', 'LOG_ERRO_DESTINO', 'STATUS_LANCADO'
         ]);
       }
 
@@ -1527,18 +1527,18 @@ class PersistenciaPDV {
                 venda.STATUS || 'finalizada',
                 venda.OBSERVACOES || '',
                 venda.USUARIO || 'sistema',
-                venda.STATUS_THEOS || 2,
+                venda.STATUS_DESTINO || 2,
                 venda.DATA_SINCRONIZACAO || new Date().toISOString(),
-                venda.LOG_ERRO_THEOS || '',
+                venda.LOG_ERRO_DESTINO || '',
                 venda.STATUS_LANCADO || 1
               ]);
               imported++;
             } else {
               // Atualizar venda existente
               existingRow.getCell(8).value = venda.STATUS || 'finalizada'; // STATUS
-              existingRow.getCell(11).value = venda.STATUS_THEOS || 2; // STATUS_THEOS
+              existingRow.getCell(11).value = venda.STATUS_DESTINO || 2; // STATUS_DESTINO
               existingRow.getCell(12).value = venda.DATA_SINCRONIZACAO || new Date().toISOString(); // DATA_SINCRONIZACAO
-              existingRow.getCell(13).value = venda.LOG_ERRO_THEOS || ''; // LOG_ERRO_THEOS
+              existingRow.getCell(13).value = venda.LOG_ERRO_DESTINO || ''; // LOG_ERRO_DESTINO
               existingRow.getCell(14).value = venda.STATUS_LANCADO || 1; // STATUS_LANCADO
               imported++;
             }

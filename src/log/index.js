@@ -4,7 +4,7 @@
  * Este módulo é INDEPENDENTE do PDV e da Persistência.
  * Responsável por:
  * - Ler vendas do log_financeiro.xlsx
- * - Atualizar status de processamento (STATUS_LANCADO, STATUS_THEOS)
+ * - Atualizar status de processamento (STATUS_LANCADO, STATUS_DESTINO)
  * - Fornecer dados para Resumo Financeiro e RPA
  * 
  * FLUXO:
@@ -47,9 +47,9 @@ async function ensureLogFinanceiro() {
         'STATUS',
         'OBSERVACOES',
         'USUARIO',
-        'STATUS_THEOS',
+        'STATUS_DESTINO',
         'DATA_SINCRONIZACAO',
-        'LOG_ERRO_THEOS',
+        'LOG_ERRO_DESTINO',
         'STATUS_LANCADO'
       ]);
       
@@ -133,7 +133,7 @@ async function lerVendasLancadas() {
 /**
  * Atualiza o status de uma venda no log
  * @param {string} idVenda - ID da venda a ser atualizada
- * @param {Object} dadosAtualizacao - Dados para atualizar (STATUS_LANCADO, STATUS_THEOS, etc)
+ * @param {Object} dadosAtualizacao - Dados para atualizar (STATUS_LANCADO, STATUS_DESTINO, etc)
  * @returns {boolean} true se atualizado com sucesso
  */
 async function atualizarStatusVenda(idVenda, dadosAtualizacao) {
@@ -220,9 +220,9 @@ async function adicionarVenda(dadosVenda) {
       dadosVenda.STATUS || 'PENDENTE',
       dadosVenda.OBSERVACOES || '',
       dadosVenda.USUARIO || '',
-      dadosVenda.STATUS_THEOS || 0,
+      dadosVenda.STATUS_DESTINO || 0,
       dadosVenda.DATA_SINCRONIZACAO || '',
-      dadosVenda.LOG_ERRO_THEOS || '',
+      dadosVenda.LOG_ERRO_DESTINO || '',
       dadosVenda.STATUS_LANCADO || 0
     ];
     
@@ -290,7 +290,7 @@ async function obterResumoFinanceiro() {
 async function marcarComoLancada(idVenda) {
   return await atualizarStatusVenda(idVenda, {
     STATUS_LANCADO: 1,
-    STATUS_THEOS: 2, // 2 = Sucesso
+    STATUS_DESTINO: 2, // 2 = Sucesso
     STATUS: 'LANÇADO'
   });
 }
@@ -304,8 +304,8 @@ async function marcarComoLancada(idVenda) {
 async function marcarComoErro(idVenda, mensagemErro = '') {
   return await atualizarStatusVenda(idVenda, {
     STATUS_LANCADO: 0,
-    STATUS_THEOS: 3, // 3 = Erro
-    LOG_ERRO_THEOS: mensagemErro,
+    STATUS_DESTINO: 3, // 3 = Erro
+    LOG_ERRO_DESTINO: mensagemErro,
     STATUS: 'ERRO'
   });
 }

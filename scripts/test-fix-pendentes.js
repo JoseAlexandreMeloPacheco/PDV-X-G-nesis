@@ -43,9 +43,9 @@ async function teste() {
         'STATUS',
         'OBSERVACOES',
         'USUARIO',
-        'STATUS_THEOS',
+        'STATUS_DESTINO',
         'DATA_SINCRONIZACAO',
-        'LOG_ERRO_THEOS',
+        'LOG_ERRO_DESTINO',
         'STATUS_LANCADO'
       ]);
       
@@ -69,9 +69,9 @@ async function teste() {
       STATUS: 'PENDENTE',
       OBSERVACOES: 'Venda de teste',
       USUARIO: 'sistema',
-      STATUS_THEOS: 0,
+      STATUS_DESTINO: 0,
       DATA_SINCRONIZACAO: '',
-      LOG_ERRO_THEOS: '',
+      LOG_ERRO_DESTINO: '',
       STATUS_LANCADO: 0
     };
     
